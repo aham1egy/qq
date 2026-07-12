@@ -1,0 +1,47 @@
+<%- include('partials/head', { title: 'المحفوظات' }) %>
+
+<div class="saved-layout">
+  <h2 class="page-title">المحفوظات</h2>
+
+  <div class="feed-container">
+    <% if (posts.length === 0) { %>
+      <div class="empty-state glass-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        <h3>لا توجد منشورات محفوظة</h3>
+        <p>احفظ المنشورات للعودة إليها لاحقاً</p>
+      </div>
+    <% } %>
+
+    <% posts.forEach(post => { %>
+      <article class="post-card glass-card" data-post-id="<%= post.id %>">
+        <div class="post-header">
+          <img src="<%= post.avatar %>" class="post-avatar" loading="lazy">
+          <div class="post-meta">
+            <a href="/<%= post.username %>" class="post-author"><%= post.display_name %></a>
+            <div class="post-sub-meta">
+              <a href="/<%= post.username %>" class="post-username">@<%= post.username %></a>
+              <span class="post-dot">·</span>
+              <span class="post-time"><%= (new Date(post.created_at+'Z')).toLocaleDateString('ar') %></span>
+            </div>
+          </div>
+        </div>
+        <% if (post.content) { %><div class="post-body"><p class="post-content-text"><%= post.content.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>') %></p></div><% } %>
+        <% if (post.image) { %><div class="post-image"><img src="<%= post.image %>" onclick="viewImage(this.src)" loading="lazy"></div><% } %>
+        <div class="post-actions">
+          <button class="post-action-btn <%= post.is_liked ? 'liked' : '' %>" onclick="toggleLike('<%= post.id %>', this)">
+            <svg viewBox="0 0 24 24" fill="<%= post.is_liked ? '#ff2d55' : 'none' %>" stroke="#ff2d55" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            <span class="like-count"><%= post.likes_count || '' %></span>
+          </button>
+          <a href="/posts/<%= post.id %>" class="post-action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          </a>
+          <button class="post-action-btn saved" onclick="toggleSave('<%= post.id %>', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+          </button>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

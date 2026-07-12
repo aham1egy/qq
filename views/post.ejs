@@ -1,0 +1,90 @@
+<%- include('partials/head', { title: 'المنشور' }) %>
+
+<div class="single-post-layout" style="max-width: 680px; margin: 0 auto; padding-top: 16px;">
+  <article class="post-card card" data-post-id="<%= post.id %>">
+    <div class="post-header" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
+      <img src="<%= post.avatar %>" class="post-avatar" style="width: 40px; height: 40px; border-radius: 50%;">
+      <div class="post-meta" style="flex: 1;">
+        <a href="/<%= post.username %>" class="post-author" style="font-weight: 700; color: var(--text-primary);"><%= post.display_name %>
+          <% if (post.is_verified) { %><svg viewBox="0 0 24 24" fill="#1877f2" width="16" style="display: inline; vertical-align: middle;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><% } %>
+        </a>
+        <div class="post-sub-meta" style="font-size: 0.8rem; color: var(--text-secondary); display: flex; gap: 4px;">
+          <span>@<%= post.username %></span>
+          <span>·</span>
+          <span><%= (new Date(post.created_at+'Z')).toLocaleString('ar') %></span>
+        </div>
+      </div>
+    </div>
+
+    <% if (post.content) { %>
+      <div class="post-body" style="padding: 0 16px 12px; white-space: pre-wrap; font-size: 1.1rem;"><%= post.content %></div>
+    <% } %>
+    <% if (post.image) { %>
+      <div class="post-image" style="border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);"><img src="<%= post.image %>" style="width: 100%;"></div>
+    <% } %>
+
+    <div class="post-stats" style="padding: 10px 16px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-secondary);">
+      <div style="display: flex; gap: 4px; align-items: center;">
+         <span style="background: var(--primary); color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px;"><svg viewBox="0 0 24 24" fill="white" width="10"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
+         <span><%= post.likes_count %></span>
+      </div>
+      <div>
+         <span><%= post.comments_count %> تعليق</span>
+         <span style="margin: 0 4px;">·</span>
+         <span><%= post.reposts_count %> مشاركة</span>
+      </div>
+    </div>
+
+    <div class="post-actions" style="display: flex; padding: 4px; justify-content: space-around;">
+      <button class="post-action-btn <%= post.is_liked ? 'liked' : '' %>" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; font-weight: 600; color: var(--text-secondary);" onclick="toggleLike('<%= post.id %>', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        <span>إعجاب</span>
+      </button>
+      <button class="post-action-btn" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; font-weight: 600; color: var(--text-secondary);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        <span>تعليق</span>
+      </button>
+      <button class="post-action-btn" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; font-weight: 600; color: var(--text-secondary);" onclick="repost('<%= post.id %>')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/></svg>
+        <span>مشاركة</span>
+      </button>
+    </div>
+  </article>
+
+  <!-- Comments Section -->
+  <div class="card" style="margin-top: 16px; padding: 16px;">
+    <h3 style="font-weight: 700; margin-bottom: 16px;">التعليقات</h3>
+
+    <div class="comment-form" style="display: flex; gap: 12px; margin-bottom: 24px;">
+      <img src="<%= user ? user.avatar : '/images/default-avatar.svg' %>" style="width: 32px; height: 32px; border-radius: 50%;">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 8px;">
+        <textarea id="commentInput-<%= post.id %>" placeholder="اكتب تعليقاً..." style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-tertiary); resize: none;" rows="2"></textarea>
+        <button class="btn-primary" style="align-self: flex-end; padding: 6px 20px; font-size: 0.9rem;" onclick="addComment('<%= post.id %>')">تعليق</button>
+      </div>
+    </div>
+
+    <div class="comments-list" id="comments-<%= post.id %>" style="display: flex; flex-direction: column; gap: 16px;">
+      <% if (comments.length === 0) { %>
+        <p style="text-align: center; color: var(--text-secondary); padding: 20px;">لا توجد تعليقات بعد.</p>
+      <% } %>
+      <% comments.forEach(c => { %>
+        <div class="comment-item" style="display: flex; gap: 12px;">
+          <img src="<%= c.avatar %>" style="width: 32px; height: 32px; border-radius: 50%;">
+          <div style="flex: 1;">
+            <div style="background: var(--bg-tertiary); padding: 8px 12px; border-radius: 18px; display: inline-block; max-width: 100%;">
+              <a href="/<%= c.username %>" style="font-weight: 700; font-size: 0.85rem; display: block;"><%= c.display_name %></a>
+              <p style="font-size: 0.95rem; margin: 2px 0;"><%= c.content %></p>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 4px; font-size: 0.75rem; color: var(--text-secondary); padding-right: 8px;">
+               <button style="font-weight: 700;">إعجاب</button>
+               <button style="font-weight: 700;">رد</button>
+               <span><%= (new Date(c.created_at+'Z')).toLocaleDateString('ar') %></span>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,37 @@
+<%- include('partials/head', { title: 'المتابعون' }) %>
+
+<div class="followers-layout">
+  <div class="followers-header">
+    <a href="/<%= profile.username %>" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      <span>العودة</span>
+    </a>
+    <div>
+      <h2><%= profile.display_name %></h2>
+      <p class="text-muted"><%= type === 'followers' ? 'المتابِعون' : 'يُتابِع' %></p>
+    </div>
+  </div>
+
+  <div class="friends-list">
+    <% list.forEach(u => { %>
+      <div class="friend-request-card glass-card">
+        <a href="/<%= u.username %>"><img src="<%= u.avatar %>" loading="lazy"></a>
+        <div class="fr-info">
+          <a href="/<%= u.username %>"><strong><%= u.display_name %></strong></a>
+          <span>@<%= u.username %></span>
+          <% if (type === 'followers' && u.is_following_back) { %><span class="mutual-badge">يُتابعك أيضاً</span><% } %>
+        </div>
+        <button class="btn-sm <%= u.is_following ? 'btn-outline following' : 'btn-primary' %>"
+          onclick="toggleFollow('<%= u.id %>', this)">
+          <%= u.is_following ? 'متابَع' : 'متابعة' %>
+        </button>
+      </div>
+    <% }); %>
+
+    <% if (list.length === 0) { %>
+      <div class="empty-state glass-card"><h3>لا يوجد <%= type === 'followers' ? 'متابِعون' : 'أشخاص' %></h3></div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

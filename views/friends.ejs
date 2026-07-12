@@ -1,0 +1,84 @@
+<div class="friends-layout" style="max-width: 1000px; margin: 0 auto; padding-top: 16px;">
+  <div class="card" style="padding: 16px; margin-bottom: 24px;">
+    <h2 style="font-weight: 800; font-size: 1.5rem; margin-bottom: 16px;">الأصدقاء</h2>
+    <div class="friends-tabs" style="display: flex; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+      <button class="btn-primary active-tab" onclick="showFriendsTab('all', this)" style="background: var(--bg-tertiary); color: var(--text-primary); padding: 8px 16px; border-radius: 20px; font-weight: 700;">كل الأصدقاء</button>
+      <button class="btn-primary" onclick="showFriendsTab('pending', this)" style="background: var(--bg-tertiary); color: var(--text-primary); padding: 8px 16px; border-radius: 20px; font-weight: 700;">الطلبات الواردة</button>
+      <button class="btn-primary" onclick="showFriendsTab('suggestions', this)" style="background: var(--bg-tertiary); color: var(--text-primary); padding: 8px 16px; border-radius: 20px; font-weight: 700;">اقتراحات الصداقة</button>
+    </div>
+  </div>
+
+  <style>
+    .active-tab { background: #e7f3ff !important; color: var(--primary) !important; }
+  </style>
+
+  <!-- All friends -->
+  <div class="friends-tab-content" id="friends-all">
+    <% if (friends.length === 0) { %>
+      <div class="card" style="padding: 60px; text-align: center;">
+        <h3 style="color: var(--text-secondary);">لم تضف أي أصدقاء بعد</h3>
+      </div>
+    <% } %>
+    <div class="friends-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;">
+      <% friends.forEach(f => { %>
+        <div class="friend-card card" style="padding: 16px; text-align: center;">
+          <a href="/<%= f.username %>" style="display: block; margin-bottom: 12px;">
+            <img src="<%= f.avatar %>" style="width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 12px; border: 1px solid var(--border-color);">
+            <strong style="display: block; font-size: 1.1rem;"><%= f.display_name %></strong>
+            <span style="color: var(--text-secondary); font-size: 0.9rem;">@<%= f.username %></span>
+          </a>
+          <div class="friend-actions" style="display: flex; flex-direction: column; gap: 8px;">
+            <a href="/messages" onclick="event.preventDefault();fetch('/messages/start/<%= f.id %>',{method:'POST'}).then(r=>r.json()).then(d=>location.href='/messages/'+d.conversationId)" class="btn-primary" style="font-size: 0.9rem;">رسالة</a>
+            <button class="btn-primary" style="background: var(--bg-tertiary); color: var(--text-primary); font-size: 0.9rem;" onclick="if(confirm('هل أنت متأكد من إزالة هذا الصديق؟'))fetch('/<%= f.id %>/unfriend',{method:'POST'}).then(()=>location.reload())">إزالة الصداقة</button>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+
+  <!-- Pending requests -->
+  <div class="friends-tab-content" id="friends-pending" style="display:none">
+    <% if (pending.length === 0) { %><div class="card" style="padding: 60px; text-align: center;"><h3>لا توجد طلبات صداقة معلقة</h3></div><% } %>
+    <div class="friends-list" style="display: flex; flex-direction: column; gap: 12px;">
+      <% pending.forEach(fr => { %>
+        <div class="friend-request-card card" style="display: flex; align-items: center; gap: 16px; padding: 16px;">
+          <img src="<%= fr.avatar %>" style="width: 60px; height: 60px; border-radius: 50%;">
+          <div class="fr-info" style="flex: 1;">
+            <a href="/<%= fr.username %>" style="font-weight: 700; font-size: 1.1rem;"><%= fr.display_name %></a>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);"><%= fr.message || 'أرسل إليك طلب صداقة' %></p>
+          </div>
+          <div class="fr-actions" style="display: flex; gap: 8px;">
+            <button class="btn-primary" style="padding: 8px 24px;" onclick="acceptFriendRequest('<%= fr.id %>')">تأكيد</button>
+            <button class="btn-primary" style="background: var(--bg-tertiary); color: var(--text-primary); padding: 8px 24px;" onclick="rejectFriendRequest('<%= fr.id %>')">حذف</button>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+
+  <!-- Suggestions -->
+  <div class="friends-tab-content" id="friends-suggestions" style="display:none">
+    <div class="friends-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;">
+      <% suggestions.forEach(s => { %>
+        <div class="friend-card card" style="padding: 16px; text-align: center;">
+          <a href="/<%= s.username %>" style="display: block; margin-bottom: 12px;">
+            <img src="<%= s.avatar %>" style="width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 12px; border: 1px solid var(--border-color);">
+            <strong style="display: block; font-size: 1.1rem;"><%= s.display_name %></strong>
+            <span style="color: var(--text-secondary); font-size: 0.9rem;">@<%= s.username %></span>
+          </a>
+          <button class="btn-primary" style="width: 100%; font-size: 0.9rem;" onclick="event.stopPropagation();sendFriendRequest('<%= s.id %>', this)">إضافة صديق</button>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+<script>
+function showFriendsTab(tab, btn) {
+  document.querySelectorAll('.friends-tab-content').forEach(el => el.style.display = 'none');
+  document.getElementById('friends-' + tab).style.display = '';
+  btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>

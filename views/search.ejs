@@ -1,0 +1,127 @@
+<%- include('partials/head', { title: 'البحث' }) %>
+
+<div class="search-layout" style="max-width: 800px; margin: 0 auto;">
+  <div class="search-page-header" style="margin-bottom: 32px;">
+    <form action="/search" method="GET" class="search-page-form">
+      <div class="search-box" style="position: relative;">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px;"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" name="q" value="<%= query %>" placeholder="البحث في Nexus..." autofocus style="width: 100%; padding: 16px 56px 16px 16px; border-radius: 30px; border: 1px solid var(--border-color); font-size: 1.1rem; background: var(--bg-secondary); box-shadow: var(--shadow-sm);">
+        <% if (query) { %><a href="/search" class="search-clear" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; color: var(--text-muted);">&times;</a><% } %>
+      </div>
+    </form>
+  </div>
+
+  <% if (!query) { %>
+    <!-- No query - show trending and suggestions -->
+    <% if (trending && trending.length > 0) { %>
+      <section style="margin-bottom: 40px;">
+        <h3 style="margin-bottom: 16px; font-weight: 800;">رائج الآن</h3>
+        <div class="trending-list" style="display: flex; flex-direction: column; gap: 8px;">
+          <% trending.forEach((post, i) => { %>
+            <a href="/posts/<%= post.id %>" class="trending-item card" style="display: flex; align-items: center; padding: 16px;">
+              <span class="trending-rank" style="font-size: 1.5rem; font-weight: 900; color: var(--primary); min-width: 50px; opacity: 0.5;">#<%= i + 1 %></span>
+              <div style="flex: 1;">
+                <p class="trending-text" style="font-size: 1rem; font-weight: 600; margin-bottom: 4px;"><%= post.content.substring(0, 100) %><%= post.content.length > 100 ? '...' : '' %></p>
+                <span class="trending-meta" style="font-size: 0.85rem; color: var(--text-secondary);"><%= post.likes_count %> إعجاب · بواسطة @<%= post.username %></span>
+              </div>
+            </a>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (suggestions && suggestions.length > 0) { %>
+      <section>
+        <h3>اقتراحات</h3>
+        <div class="suggestions-grid">
+          <% suggestions.forEach(s => { %>
+            <div class="suggestion-card glass-card">
+              <a href="/<%= s.username %>">
+                <img src="<%= s.avatar %>" loading="lazy">
+                <strong><%= s.display_name %></strong>
+                <span>@<%= s.username %></span>
+              </a>
+              <button class="btn-sm btn-primary" onclick="event.stopPropagation();toggleFollow('<%= s.id %>', this)">متابعة</button>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+  <% } else { %>
+    <!-- Has query - show results -->
+    <% if (users && users.length > 0) { %>
+      <section style="margin-bottom: 40px;">
+        <h3 style="margin-bottom: 16px; font-weight: 800;">الأشخاص</h3>
+        <div class="search-users" style="display: flex; flex-direction: column; gap: 8px;">
+          <% users.forEach(u => { %>
+            <div class="user-card card" style="display: flex; align-items: center; padding: 16px; gap: 16px;">
+              <img src="<%= u.avatar %>" loading="lazy" style="width: 60px; height: 60px; border-radius: 50%;">
+              <div class="user-card-info" style="flex: 1;">
+                <a href="/<%= u.username %>" class="user-card-name" style="font-weight: 800; font-size: 1.1rem; display: block;"><%= u.display_name %></a>
+                <span class="user-card-handle" style="color: var(--text-secondary); font-size: 0.9rem;">@<%= u.username %></span>
+                <% if (u.bio) { %><p class="user-card-bio" style="font-size: 0.9rem; margin-top: 4px; color: var(--text-primary);"><%= u.bio.substring(0, 80) %></p><% } %>
+              </div>
+              <div class="user-card-actions">
+                <% if (u.is_following) { %>
+                  <button class="btn-outline" style="border-radius: 20px;">متابَع</button>
+                <% } else if (u.has_pending_request) { %>
+                  <button class="btn-outline" style="border-radius: 20px; opacity: 0.7;" disabled>تم الإرسال</button>
+                <% } else { %>
+                  <button class="btn-primary" style="border-radius: 20px;" onclick="toggleFollow('<%= u.id %>', this)">متابعة</button>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (results && results.length > 0) { %>
+      <section>
+        <h3 style="margin-bottom: 16px; font-weight: 800;">المنشورات</h3>
+        <div class="feed-container">
+          <% results.forEach(post => { %>
+            <article class="post-card card" data-post-id="<%= post.id %>">
+              <div class="post-header">
+                <img src="<%= post.avatar %>" class="post-avatar" loading="lazy">
+                <div class="post-meta">
+                  <a href="/<%= post.username %>" class="post-author"><%= post.display_name %></a>
+                  <div class="post-sub-meta">
+                    <a href="/<%= post.username %>" class="post-username">@<%= post.username %></a>
+                    <span class="post-dot">·</span>
+                    <span class="post-time"><%= (new Date(post.created_at+'Z')).toLocaleDateString('ar') %></span>
+                  </div>
+                </div>
+              </div>
+              <% if (post.content) { %>
+                <div class="post-body">
+                  <p class="post-content-text" style="white-space: pre-wrap;"><%= post.content %></p>
+                </div>
+              <% } %>
+              <% if (post.image) { %><div class="post-image"><img src="<%= post.image %>" onclick="viewImage(this.src)" loading="lazy" style="width: 100%;"></div><% } %>
+              <div class="post-actions" style="border-top: 1px solid var(--border-color); padding-top: 4px; display: flex;">
+                <button class="post-action-btn <%= post.is_liked ? 'liked' : '' %>" onclick="toggleLike('<%= post.id %>', this)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+                  <span><%= post.likes_count || 'إعجاب' %></span>
+                </button>
+                <a href="/posts/<%= post.id %>" class="post-action-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                  <span><%= post.comments_count || 'تعليق' %></span>
+                </a>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <% if ((!users || users.length === 0) && (!results || results.length === 0)) { %>
+      <div class="empty-state card" style="padding: 40px; text-align: center;">
+        <h3 style="color: var(--text-secondary);">لا توجد نتائج مطابقة لـ "<%= query %>"</h3>
+        <p>تأكد من كتابة الكلمات بشكل صحيح أو جرب كلمات أخرى.</p>
+      </div>
+    <% } %>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

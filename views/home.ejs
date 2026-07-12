@@ -1,0 +1,255 @@
+<%- include('partials/head', { title: 'الرئيسية' }) %>
+
+<div class="home-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar desktop-only">
+    <div class="sidebar-card card">
+      <div class="sidebar-profile">
+        <a href="/<%= user.username %>" class="sidebar-avatar-link">
+          <img src="<%= user.avatar %>" class="sidebar-avatar" loading="lazy">
+        </a>
+        <div class="sidebar-info">
+          <a href="/<%= user.username %>" class="sidebar-name"><%= user.display_name %></a>
+          <span class="sidebar-handle">@<%= user.username %></span>
+        </div>
+      </div>
+      <div class="sidebar-stats" style="border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 12px;">
+        <a href="/<%= user.username %>/following" class="stat-item">
+          <strong><%= user.following_count || 0 %></strong><span style="font-size: 0.8rem; color: var(--text-secondary);">متابَع</span>
+        </a>
+        <a href="/<%= user.username %>/followers" class="stat-item">
+          <strong><%= user.followers_count || 0 %></strong><span style="font-size: 0.8rem; color: var(--text-secondary);">متابِع</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Menu Links -->
+    <div class="sidebar-menu" style="display: flex; flex-direction: column; gap: 4px;">
+      <a href="/" class="sidebar-item active" style="color: var(--primary);">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>الرئيسية</span>
+      </a>
+      <a href="/explore" class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z"/></svg>
+        <span>استكشاف</span>
+      </a>
+      <a href="/notifications" class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        <span>الإشعارات</span>
+      </a>
+      <a href="/messages" class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+        <span>الرسائل</span>
+      </a>
+      <a href="/saved" class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+        <span>المحفوظات</span>
+      </a>
+    </div>
+
+    <!-- Follow Requests -->
+    <% if (followRequests && followRequests.length > 0) { %>
+      <div class="sidebar-card glass-card">
+        <h3 class="sidebar-title">طلبات المتابعة <span class="badge"><%= followRequests.length %></span></h3>
+        <% followRequests.forEach(req => { %>
+          <div class="request-item" data-request-user="<%= req.user_id %>">
+            <img src="<%= req.avatar %>" loading="lazy">
+            <div class="request-info">
+              <a href="/<%= req.username %>"><%= req.display_name %></a>
+              <span>@<%= req.username %></span>
+            </div>
+            <div class="request-actions">
+              <button class="btn-sm btn-primary" onclick="acceptFollow('<%= req.user_id %>')">قبول</button>
+              <button class="btn-sm btn-ghost" onclick="this.closest('.request-item').remove()">رفض</button>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+
+    <!-- Friend Requests -->
+    <% if (friendRequests && friendRequests.length > 0) { %>
+      <div class="sidebar-card glass-card">
+        <h3 class="sidebar-title">طلبات الصداقة <span class="badge"><%= friendRequests.length %></span></h3>
+        <% friendRequests.forEach(fr => { %>
+          <div class="request-item" data-friend-request="<%= fr.id %>">
+            <img src="<%= fr.avatar %>" loading="lazy">
+            <div class="request-info">
+              <a href="/<%= fr.username %>"><%= fr.display_name %></a>
+              <span class="request-msg"><%= fr.message || 'أرسل لك طلب صداقة' %></span>
+            </div>
+            <div class="request-actions">
+              <button class="btn-sm btn-primary" onclick="acceptFriendRequest('<%= fr.id %>')">قبول</button>
+              <button class="btn-sm btn-ghost" onclick="rejectFriendRequest('<%= fr.id %>')">رفض</button>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+
+    <!-- Suggestions -->
+    <% if (suggestions && suggestions.length > 0) { %>
+      <div class="sidebar-card glass-card">
+        <h3 class="sidebar-title">اقتراحات</h3>
+        <div class="suggestions-list">
+          <% suggestions.forEach(s => { %>
+            <div class="suggestion-item">
+              <img src="<%= s.avatar %>" loading="lazy">
+              <div class="suggestion-info">
+                <a href="/<%= s.username %>"><%= s.display_name %></a>
+                <span>@<%= s.username %></span>
+              </div>
+              <button class="btn-sm btn-outline" onclick="toggleFollow('<%= s.id %>', this)">متابعة</button>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    <% } %>
+  </aside>
+
+  <!-- Feed -->
+  <div class="feed-section">
+    <!-- Create Post -->
+    <div class="create-post card">
+      <form onsubmit="submitPost(this); return false;" enctype="multipart/form-data">
+        <div class="create-post-header">
+          <img src="<%= user.avatar %>" class="create-post-avatar" loading="lazy">
+          <textarea name="content" placeholder="بماذا تفكر، <%= user.display_name.split(' ')[0] %>؟" rows="2" data-max-length="2000" class="create-post-input"></textarea>
+        </div>
+        <div class="image-preview" id="imagePreview"></div>
+        <div class="create-post-footer">
+          <div class="post-tools">
+            <button type="button" class="tool-btn" onclick="triggerFileInput('postImage')">
+              <svg viewBox="0 0 24 24" fill="#45bd62" width="24" height="24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z"/></svg>
+              <span>صورة/فيديو</span>
+            </button>
+            <input type="file" id="postImage" name="image" accept="image/*" style="display:none" onchange="handleImagePreview('postImage','imagePreview')">
+
+            <div class="visibility-wrapper" style="display: flex; align-items: center; gap: 4px; background: var(--bg-tertiary); padding: 4px 12px; border-radius: 15px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+              <select name="visibility" class="visibility-select" style="background: none; border: none; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
+                <option value="public">عام</option>
+                <option value="followers">المتابعين</option>
+                <option value="private">أنا فقط</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="border-radius: 6px; padding: 6px 30px;">
+            نشر
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Posts Feed -->
+    <div class="feed-container">
+      <% if (posts.length === 0) { %>
+        <div class="empty-state glass-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="64"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          <h3>لا توجد منشورات بعد</h3>
+          <p>ابدأ بمتابعة أشخاص أو انشر أول منشور لك</p>
+        </div>
+      <% } %>
+
+      <% posts.forEach(post => { %>
+        <article class="post-card card" data-post-id="<%= post.id %>">
+          <div class="post-header">
+            <img src="<%= post.avatar %>" class="post-avatar" loading="lazy" onclick="location.href='/<%= post.username %>'">
+            <div class="post-meta">
+              <a href="/<%= post.username %>" class="post-author">
+                <%= post.display_name %>
+                <% if (post.is_verified) { %><svg class="verified-badge" viewBox="0 0 24 24" fill="#1877f2" width="16" height="16" style="display: inline; vertical-align: middle; margin-right: 2px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><% } %>
+              </a>
+              <div class="post-sub-meta">
+                <a href="/<%= post.username %>" class="post-username">@<%= post.username %></a>
+                <span class="post-dot">·</span>
+                <a href="/posts/<%= post.id %>" class="post-time" data-time="<%= post.created_at %>"></a>
+              </div>
+            </div>
+            <% if (post.user_id === user.id) { %>
+              <div class="post-menu">
+                <button onclick="this.nextElementSibling.classList.toggle('active')" style="color: var(--text-secondary);">
+                  <svg viewBox="0 0 24 24" fill="currentColor" width="20"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+                </button>
+                <div class="post-dropdown card" style="position: absolute; left: 0; top: 100%; z-index: 10; display: none;">
+                  <button onclick="togglePin('<%= post.id %>')" style="display: block; width: 100%; padding: 8px 16px; text-align: right;"><%= post.is_pinned ? 'إلغاء التثبيت' : 'تثبيت' %></button>
+                  <button onclick="deletePost('<%= post.id %>')" class="danger" style="display: block; width: 100%; padding: 8px 16px; text-align: right; color: var(--accent-red);">حذف</button>
+                </div>
+              </div>
+            <% } %>
+          </div>
+
+          <% if (post.content) { %>
+            <div class="post-body">
+              <p class="post-content-text" style="white-space: pre-wrap;"><%= post.content %></p>
+            </div>
+          <% } %>
+
+          <% if (post.image) { %>
+            <div class="post-image">
+              <img src="<%= post.image %>" onclick="viewImage(this.src)" loading="lazy" alt="" style="width: 100%; cursor: pointer;">
+            </div>
+          <% } %>
+
+          <div class="post-stats" style="padding: 10px 0; border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; gap: 8px;">
+               <span style="background: var(--primary); color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px;"><svg viewBox="0 0 24 24" fill="white" width="10"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
+               <span class="like-count"><%= post.likes_count || 0 %></span>
+            </div>
+            <div>
+              <span><%= post.comments_count || 0 %> تعليق</span>
+              <span style="margin: 0 4px;">·</span>
+              <span><%= post.reposts_count || 0 %> مشاركة</span>
+            </div>
+          </div>
+
+          <div class="post-actions" style="border-top: 1px solid var(--border-color); padding-top: 4px; display: flex;">
+            <button class="post-action-btn <%= post.is_liked ? 'liked' : '' %>" onclick="toggleLike('<%= post.id %>', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+              <span>إعجاب</span>
+            </button>
+            <a href="/posts/<%= post.id %>" class="post-action-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              <span>تعليق</span>
+            </a>
+            <button class="post-action-btn" onclick="repost('<%= post.id %>')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+              <span>مشاركة</span>
+            </button>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+
+  <!-- Right sidebar (desktop) -->
+  <aside class="right-sidebar desktop-only">
+    <div class="card" style="padding: 16px;">
+      <h3 class="sidebar-title" style="margin-bottom: 12px; font-size: 1.1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">الأصدقاء</h3>
+      <div class="friends-online">
+        <p class="text-muted" style="font-size: 0.9rem;">تعرف على من متصل الآن من أصدقائك.</p>
+      </div>
+      <a href="/friends" class="btn-primary" style="display: block; text-align: center; margin-top: 12px; font-size: 0.85rem; padding: 8px;">عرض كل الأصدقاء</a>
+    </div>
+
+    <div class="card" style="padding: 16px;">
+      <h3 class="sidebar-title" style="margin-bottom: 12px; font-size: 1.1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">اقتراحات لك</h3>
+      <!-- Suggestions can go here if moved from left sidebar -->
+      <p class="text-secondary" style="font-size: 0.85rem;">تابع أشخاصاً جدد لتوسيع شبكتك.</p>
+    </div>
+
+    <div style="padding: 0 16px; font-size: 0.75rem; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 8px;">
+      <span>الخصوصية</span>
+      <span>الشروط</span>
+      <span>الإعلانات</span>
+      <span>المزيد</span>
+      <span>© 2024 NEXT</span>
+    </div>
+  </aside>
+</div>
+
+<%- include('partials/footer') %>
+<script>
+// Auto-format timestamps on page load
+document.querySelectorAll('[data-time]').forEach(el => { el.textContent = timeAgo(el.dataset.time); });
+</script>

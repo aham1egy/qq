@@ -1,0 +1,54 @@
+<%- include('partials/head', { title: 'استكشاف' }) %>
+
+<div class="explore-layout">
+  <h2 class="page-title" style="margin-bottom: 24px;">استكشاف المحتوى</h2>
+
+  <% if (trending.length > 0) { %>
+    <section class="explore-section">
+      <h3 style="margin-bottom: 16px; font-weight: 800;">الأكثر رواجاً اليوم</h3>
+      <div class="explore-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+        <% trending.forEach(post => { %>
+          <article class="explore-card card" onclick="location.href='/posts/<%= post.id %>'" style="cursor: pointer;">
+            <% if (post.image) { %><div class="explore-card-img" style="height: 200px; overflow: hidden;"><img src="<%= post.image %>" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;"></div><% } %>
+            <div class="explore-card-body" style="padding: 16px;">
+              <div class="explore-card-header" style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                <img src="<%= post.avatar %>" loading="lazy" style="width: 32px; height: 32px; border-radius: 50%;">
+                <div style="flex: 1;">
+                  <span class="post-author" style="font-weight: 700; font-size: 0.9rem;"><%= post.display_name %></span>
+                  <span class="post-time" style="font-size: 0.75rem; color: var(--text-secondary); display: block;"><%= (new Date(post.created_at+'Z')).toLocaleDateString('ar') %></span>
+                </div>
+              </div>
+              <% if (post.content) { %><p class="explore-card-text" style="font-size: 0.9rem; line-height: 1.5; margin-bottom: 12px;"><%= post.content.substring(0, 120) %><%= post.content.length > 120 ? '...' : '' %></p><% } %>
+              <div class="explore-card-stats" style="display: flex; gap: 12px; font-size: 0.8rem; color: var(--text-secondary);">
+                <span>إعجاب <%= post.likes_count %></span>
+                <span>تعليق <%= post.comments_count %></span>
+                <span>مشاهدة <%= post.views_count %></span>
+              </div>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </section>
+  <% } %>
+
+  <% if (suggestions && suggestions.length > 0) { %>
+    <section class="explore-section" style="margin-top: 40px;">
+      <h3 style="margin-bottom: 16px; font-weight: 800;">أشخاص قد تود متابعتهم</h3>
+      <div class="suggestions-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
+        <% suggestions.forEach(s => { %>
+          <div class="suggestion-card card" style="text-align: center; padding: 20px;">
+            <a href="/<%= s.username %>" style="display: block; margin-bottom: 12px;">
+              <img src="<%= s.avatar %>" loading="lazy" style="width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 12px;">
+              <strong style="display: block; font-size: 1rem;"><%= s.display_name %></strong>
+              <span style="color: var(--text-secondary); font-size: 0.85rem;">@<%= s.username %></span>
+            </a>
+            <% if (s.bio) { %><p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px; min-height: 2.4em;"><%= s.bio.substring(0, 60) %><%= s.bio.length > 60 ? '...' : '' %></p><% } %>
+            <button class="btn-primary" style="width: 100%;" onclick="event.stopPropagation();toggleFollow('<%= s.id %>', this)">متابعة</button>
+          </div>
+        <% }); %>
+      </div>
+    </section>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>
