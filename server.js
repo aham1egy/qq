@@ -183,9 +183,12 @@ app.use((req, res) => {
   res.status(404).render('error', { message: 'الصفحة غير موجودة', user: req.user });
 });
 
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`🚀 Nexus Social running on http://localhost:${PORT}`);
-});
+// For local development
+if (process.env.NODE_ENV !== 'production') {
+  const PORT = process.env.PORT || 3000;
+  server.listen(PORT, () => {
+    console.log(`🚀 NEXT Social running on http://localhost:${PORT}`);
+  });
+}
 
-module.exports = { app, server };
+module.exports = app;
