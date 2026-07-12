@@ -183,7 +183,7 @@ app.use((req, res) => {
   res.status(404).render('error', { message: 'الصفحة غير موجودة', user: req.user });
 });
 
-// For local development
+ // For local development
 if (process.env.NODE_ENV !== 'production') {
   const PORT = process.env.PORT || 3000;
   server.listen(PORT, () => {
