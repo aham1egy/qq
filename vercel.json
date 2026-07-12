@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "name": "next-social",
   "builds": [
     {
       "src": "server.js",
